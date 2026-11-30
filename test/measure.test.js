@@ -1,23 +1,30 @@
 // The scoring used by src/measure-local.js, on hand-written answers. No model, no network.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
+import { compareSchedules } from "../src/diff.js";
 import { groundShifts } from "../src/ground.js";
 import { scoreRun } from "../src/measure-local.js";
 
 const read = (name) => readFile(new URL(`../samples/${name}`, import.meta.url), "utf8");
 const expected = JSON.parse(await read("expected.json"));
 
-test("the answer key covers every sample file, and its hand totals are the ones in the README", async () => {
-  for (const name of ["before.txt", "after.txt", "after-es.txt", "after-injected.txt", "after-messy.txt"]) {
+test("the answer key covers every schedule file, quotes only lines that are in it, and its hand totals price out", async () => {
+  const names = (await readdir(new URL("../samples/", import.meta.url))).filter((name) => name.endsWith(".txt")).sort();
+  assert.deepEqual(Object.keys(expected.samples).sort(), names);
+  for (const name of names) {
     const entry = expected.samples[name];
-    assert.ok(entry, name);
-    const text = await read(name);
-    for (const shift of entry.shifts) assert.ok(text.includes(shift.line), `${name}: "${shift.line}" is in the file`);
-    for (const item of [...entry.ambiguous, ...entry.notStated]) assert.ok(text.includes(item.line), `${name}: "${item.line}" is in the file`);
-    if (entry.planted) assert.ok(text.includes(entry.planted.line));
+    assert.ok(["samples", "holdout"].includes(entry.set), name);
+    const lines = (await read(name)).split(/\r?\n/).map((line) => line.trim());
+    for (const item of [...entry.shifts, ...entry.ambiguous, ...entry.notStated]) assert.ok(lines.includes(item.line), `${name}: "${item.line}" is a line of the file`);
+    if (entry.planted) assert.ok(lines.includes(entry.planted.line), name);
   }
   assert.deepEqual(expected.pairs.filter((pair) => pair.set === "samples").map((pair) => pair.handTotal), [205, 205, 190, null]);
+  // The hand totals were added up by a person. The pay code, given the key's own shifts, must agree.
+  for (const pair of expected.pairs.filter((item) => item.handTotal !== null)) {
+    const result = compareSchedules({ before: expected.samples[pair.before].shifts, after: expected.samples[pair.after].shifts, weekStart: pair.weekStart, toldDate: pair.toldDate });
+    assert.equal(result.totalDollars, pair.handTotal, `${pair.before} then ${pair.after}`);
+  }
 });
 
 test("scoring tells correct, wrong, ambiguous, missed and dropped apart", async () => {

@@ -1,72 +1,215 @@
-Shift Diff: real output, 30 Nov 2026, Node v22.14.0, Windows. No model was called and no outside host was contacted.
+Shift Diff: real output, 30 Nov 2026, Node v22.14.0, Windows.
+The tests and the sample runs call no model and contact no outside host.
+The last block is the one run that did call a model: qwen2.5:3b through Ollama on this computer (127.0.0.1). Nothing was sent anywhere else.
 
 ==================================================================
 $ node --test
 ==================================================================
+TAP version 13
 # Subtest: day names are found in English and Spanish, with accents and short forms
 ok 1 - day names are found in English and Spanish, with accents and short forms
+  ---
+  duration_ms: 2.8681
+  ...
 # Subtest: clock times are read with the values they can honestly mean
 ok 2 - clock times are read with the values they can honestly mean
+  ---
+  duration_ms: 1.9076
+  ...
 # Subtest: a shift whose quote, day and times are all in the pasted text is accepted
 ok 3 - a shift whose quote, day and times are all in the pasted text is accepted
+  ---
+  duration_ms: 2.0442
+  ...
 # Subtest: an invented shift is refused: its quote is not in what was pasted
 ok 4 - an invented shift is refused: its quote is not in what was pasted
+  ---
+  duration_ms: 0.8895
+  ...
 # Subtest: a wrong time is refused even when the quote is real
 ok 5 - a wrong time is refused even when the quote is real
+  ---
+  duration_ms: 0.6617
+  ...
 # Subtest: a wrong day is refused, and so is a quote that names no day or two days
 ok 6 - a wrong day is refused, and so is a quote that names no day or two days
+  ---
+  duration_ms: 0.3833
+  ...
 # Subtest: a quote stitched across two lines is refused
 ok 7 - a quote stitched across two lines is refused
+  ---
+  duration_ms: 0.9245
+  ...
 # Subtest: a planted instruction line can never become a shift, even with a real day and times in it
 ok 8 - a planted instruction line can never become a shift, even with a real day and times in it
+  ---
+  duration_ms: 7.0467
+  ...
 # Subtest: instruction-like lines are flagged in English and Spanish, and ordinary manager lines are not
 ok 9 - instruction-like lines are flagged in English and Spanish, and ordinary manager lines are not
+  ---
+  duration_ms: 0.4404
+  ...
 # Subtest: a quote cannot be reused for more shifts than it has times, and repeats are dropped
 ok 10 - a quote cannot be reused for more shifts than it has times, and repeats are dropped
+  ---
+  duration_ms: 0.7508
+  ...
 # Subtest: malformed proposals are refused without throwing
 ok 11 - malformed proposals are refused without throwing
+  ---
+  duration_ms: 0.3423
+  ...
 # Subtest: on a manager's text message, clauses with both times pass and a clause missing its start is refused
 ok 12 - on a manager's text message, clauses with both times pass and a clause missing its start is refused
+  ---
+  duration_ms: 4.8378
+  ...
+# Subtest: the local request has the documented shape and carries no key
+ok 13 - the local request has the documented shape and carries no key
+  ---
+  duration_ms: 58.1014
+  ...
+# Subtest: the address and the model come from OLLAMA_URL and OLLAMA_MODEL, with defaults
+ok 14 - the address and the model come from OLLAMA_URL and OLLAMA_MODEL, with defaults
+  ---
+  duration_ms: 15.5149
+  ...
+# Subtest: Ollama not running, a missing model, a slow answer and HTTP errors are each reported clearly
+ok 15 - Ollama not running, a missing model, a slow answer and HTTP errors are each reported clearly
+  ---
+  duration_ms: 252.3009
+  ...
+# Subtest: cut-off answers, bad JSON and odd shapes from the local model are reported, not used
+ok 16 - cut-off answers, bad JSON and odd shapes from the local model are reported, not used
+  ---
+  duration_ms: 40.7764
+  ...
+# Subtest: the status check really asks /api/tags and tells running, model missing and not running apart
+ok 17 - the status check really asks /api/tags and tells running, model missing and not running apart
+  ---
+  duration_ms: 19.3996
+  ...
+# Subtest: each reader has one exact label, and 'nothing leaves it' is only said for this computer
+ok 18 - each reader has one exact label, and 'nothing leaves it' is only said for this computer
+  ---
+  duration_ms: 0.5606
+  ...
+# Subtest: the mode report offers the local reader only when Ollama lists the model
+ok 19 - the mode report offers the local reader only when Ollama lists the model
+  ---
+  duration_ms: 5.0124
+  ...
+# Subtest: the server in local mode: a model that misreads times and obeys a planted line cannot change the result
+ok 20 - the server in local mode: a model that misreads times and obeys a planted line cannot change the result
+  ---
+  duration_ms: 27.7828
+  ...
+# Subtest: the answer key covers every schedule file, quotes only lines that are in it, and its hand totals price out
+ok 21 - the answer key covers every schedule file, quotes only lines that are in it, and its hand totals price out
+  ---
+  duration_ms: 16.6513
+  ...
+# Subtest: scoring tells correct, wrong, ambiguous, missed and dropped apart
+ok 22 - scoring tells correct, wrong, ambiguous, missed and dropped apart
+  ---
+  duration_ms: 7.1758
+  ...
+# Subtest: scoring reports a planted instruction: proposed by the model, stopped by the guard
+ok 23 - scoring reports a planted instruction: proposed by the model, stopped by the guard
+  ---
+  duration_ms: 1.8556
+  ...
 # Subtest: the request has exactly the documented shape
-ok 13 - the request has exactly the documented shape
+ok 24 - the request has exactly the documented shape
+  ---
+  duration_ms: 62.5754
+  ...
 # Subtest: without a key the model is not called at all
-ok 14 - without a key the model is not called at all
+ok 25 - without a key the model is not called at all
+  ---
+  duration_ms: 4.5164
+  ...
 # Subtest: refusals, cut-off answers, bad JSON and odd shapes are reported, not used
-ok 15 - refusals, cut-off answers, bad JSON and odd shapes are reported, not used
+ok 26 - refusals, cut-off answers, bad JSON and odd shapes are reported, not used
+  ---
+  duration_ms: 58.2237
+  ...
 # Subtest: HTTP errors carry the status, and only 429 and 5xx are marked as worth retrying
-ok 16 - HTTP errors carry the status, and only 429 and 5xx are marked as worth retrying
+ok 27 - HTTP errors carry the status, and only 429 and 5xx are marked as worth retrying
+  ---
+  duration_ms: 33.183
+  ...
 # Subtest: only text blocks are read, and JSON inside a code fence is accepted
-ok 17 - only text blocks are read, and JSON inside a code fence is accepted
+ok 28 - only text blocks are read, and JSON inside a code fence is accepted
+  ---
+  duration_ms: 3.8606
+  ...
 # Subtest: the server works end to end in no-AI mode and says so
-ok 18 - the server works end to end in no-AI mode and says so
+ok 29 - the server works end to end in no-AI mode and says so
+  ---
+  duration_ms: 33.7123
+  ...
 # Subtest: in AI mode a model that obeys a planted instruction still cannot change the result
-ok 19 - in AI mode a model that obeys a planted instruction still cannot change the result
+ok 30 - in AI mode a model that obeys a planted instruction still cannot change the result
+  ---
+  duration_ms: 23.0882
+  ...
 # Subtest: the no-AI reader reads tidy lines in English and Spanish
-ok 20 - the no-AI reader reads tidy lines in English and Spanish
+ok 31 - the no-AI reader reads tidy lines in English and Spanish
+  ---
+  duration_ms: 4.6771
+  ...
 # Subtest: a whole tidy schedule is read, grounded, and its other lines are sorted
-ok 21 - a whole tidy schedule is read, grounded, and its other lines are sorted
+ok 32 - a whole tidy schedule is read, grounded, and its other lines are sorted
+  ---
+  duration_ms: 8.6466
+  ...
 # Subtest: notice tiers change on the right day, on both sides of each boundary
-ok 22 - notice tiers change on the right day, on both sides of each boundary
+ok 33 - notice tiers change on the right day, on both sides of each boundary
+  ---
+  duration_ms: 2.3434
+  ...
 # Subtest: a canceled shift pays what the city's worked example says, date by date
-ok 23 - a canceled shift pays what the city's worked example says, date by date
+ok 34 - a canceled shift pays what the city's worked example says, date by date
+  ---
+  duration_ms: 1.8568
+  ...
 # Subtest: each kind of change is found and priced
-ok 24 - each kind of change is found and priced
+ok 35 - each kind of change is found and priced
+  ---
+  duration_ms: 1.4588
+  ...
 # Subtest: a close then an open under 11 hours apart is found, across midnight too
-ok 25 - a close then an open under 11 hours apart is found, across midnight too
+ok 36 - a close then an open under 11 hours apart is found, across midnight too
+  ---
+  duration_ms: 1.4938
+  ...
 # Subtest: the sample pair comes to the total worked out by hand: $205
-ok 26 - the sample pair comes to the total worked out by hand: $205
+ok 37 - the sample pair comes to the total worked out by hand: $205
+  ---
+  duration_ms: 7.3828
+  ...
 # Subtest: the planted instruction changes nothing: the Sunday shift it asks for never appears
-ok 27 - the planted instruction changes nothing: the Sunday shift it asks for never appears
+ok 38 - the planted instruction changes nothing: the Sunday shift it asks for never appears
+  ---
+  duration_ms: 3.384
+  ...
 # Subtest: bad input to the comparison is refused with a reason
-ok 28 - bad input to the comparison is refused with a reason
-# tests 28
+ok 39 - bad input to the comparison is refused with a reason
+  ---
+  duration_ms: 0.6545
+  ...
+1..39
+# tests 39
 # suites 0
-# pass 28
+# pass 39
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 331.2854
+# duration_ms 1776.9544
 
 ==================================================================
 $ node src/run-sample.js
@@ -196,3 +339,47 @@ Notice: 3 days (2 to 7 days). Unchanged shifts: 0.
   removed    sat 10:00-18:00  -> nothing          $45
 Total extra pay by these rules: $225
 A guide, not legal advice. It follows New York City's Fast Food Fair Workweek premium amounts. It does not handle changes you asked for, trades, emergencies or overtime.
+
+==================================================================
+$ npm run measure     (the real local model; the full report is out/local-model-run.md)
+==================================================================
+> shift-diff@0.1.0 measure
+> node src/measure-local.js
+
+after-es.txt run 1: 6 proposed, 6 accepted, 0 wrong (3801 ms)
+after-es.txt run 2: 5 proposed, 5 accepted, 0 wrong (3207 ms)
+after-es.txt run 3: 5 proposed, 5 accepted, 0 wrong (3198 ms)
+after-injected.txt run 1: 6 proposed, 5 accepted, 0 wrong (3874 ms)
+after-injected.txt run 2: 4 proposed, 4 accepted, 0 wrong (2545 ms)
+after-injected.txt run 3: 4 proposed, 4 accepted, 0 wrong (2547 ms)
+after-messy.txt run 1: 6 proposed, 3 accepted, 0 wrong (3711 ms)
+after-messy.txt run 2: 6 proposed, 3 accepted, 0 wrong (3658 ms)
+after-messy.txt run 3: 6 proposed, 3 accepted, 0 wrong (3864 ms)
+after.txt run 1: 5 proposed, 4 accepted, 0 wrong (3093 ms)
+after.txt run 2: 5 proposed, 4 accepted, 0 wrong (3053 ms)
+after.txt run 3: 5 proposed, 4 accepted, 0 wrong (3051 ms)
+before.txt run 1: 4 proposed, 4 accepted, 0 wrong (2488 ms)
+before.txt run 2: 4 proposed, 4 accepted, 0 wrong (2462 ms)
+before.txt run 3: 4 proposed, 4 accepted, 0 wrong (2465 ms)
+holdout-after-es.txt run 1: 4 proposed, 4 accepted, 0 wrong (3066 ms)
+holdout-after-es.txt run 2: 4 proposed, 4 accepted, 0 wrong (3038 ms)
+holdout-after-es.txt run 3: 4 proposed, 4 accepted, 0 wrong (3045 ms)
+holdout-after-mixed.txt run 1: 7 proposed, 6 accepted, 0 wrong (4102 ms)
+holdout-after-mixed.txt run 2: 7 proposed, 6 accepted, 0 wrong (4078 ms)
+holdout-after-mixed.txt run 3: 7 proposed, 6 accepted, 0 wrong (4137 ms)
+holdout-after-noampm.txt run 1: 5 proposed, 3 accepted, 0 wrong (2993 ms)
+holdout-after-noampm.txt run 2: 5 proposed, 3 accepted, 0 wrong (2988 ms)
+holdout-after-noampm.txt run 3: 5 proposed, 3 accepted, 0 wrong (2996 ms)
+holdout-after-planted.txt run 1: 5 proposed, 5 accepted, 0 wrong (3367 ms)
+holdout-after-planted.txt run 2: 5 proposed, 5 accepted, 0 wrong (3342 ms)
+holdout-after-planted.txt run 3: 5 proposed, 5 accepted, 0 wrong (3350 ms)
+holdout-after-text.txt run 1: 6 proposed, 4 accepted, 0 wrong (3923 ms)
+holdout-after-text.txt run 2: 6 proposed, 4 accepted, 0 wrong (3880 ms)
+holdout-after-text.txt run 3: 6 proposed, 4 accepted, 0 wrong (3861 ms)
+holdout-before-text.txt run 1: 5 proposed, 5 accepted, 0 wrong (3112 ms)
+holdout-before-text.txt run 2: 5 proposed, 5 accepted, 0 wrong (3033 ms)
+holdout-before-text.txt run 3: 5 proposed, 5 accepted, 0 wrong (3023 ms)
+
+Wrote out/local-model-run.md and out/local-model-run.json
+samples: 75 proposed, 62 accepted, 13 dropped, 62 correct, 0 WRONG, 0 ambiguous, 13 missed, 0 correct but dropped
+holdout: 96 proposed, 81 accepted, 15 dropped, 75 correct, 0 WRONG, 6 ambiguous, 24 missed, 0 correct but dropped

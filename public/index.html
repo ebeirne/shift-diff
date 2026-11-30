@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Diff</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <p class="brand">Shift Diff</p>
+  <p id="mode-badge" class="badge">Checking…</p>
+</header>
+<main>
+  <h1>They changed your schedule. What do they owe you?</h1>
+  <p class="lede">For fast-food workers in New York City. Paste the old schedule and the new one. You check what was read. Plain code does the math.</p>
+
+  <section>
+    <h2>1. Paste both schedules</h2>
+    <div class="pair">
+      <label>Old schedule (as posted)
+        <textarea id="before-text" rows="8" maxlength="4000" placeholder="Mon 9am-5pm"></textarea>
+      </label>
+      <label>New schedule (what they sent you)
+        <textarea id="after-text" rows="8" maxlength="4000" placeholder="Mon 9am-3pm"></textarea>
+      </label>
+    </div>
+    <div class="pair">
+      <label>First day of that week's posted schedule
+        <input id="week-start" type="date">
+      </label>
+      <label>The day they told you about the change
+        <input id="told-date" type="date">
+      </label>
+    </div>
+    <div class="row">
+      <label class="inline">Sample:
+        <select id="sample">
+          <option value="after.txt">Tidy list</option>
+          <option value="after-es.txt">Spanish list</option>
+          <option value="after-injected.txt">List with a planted instruction</option>
+          <option value="after-messy.txt">Manager's text message (needs AI mode)</option>
+        </select>
+      </label>
+      <button id="load-sample" type="button" class="quiet">Load sample</button>
+    </div>
+    <div class="row">
+      <label class="inline"><input id="use-ai" type="checkbox" disabled> Read with the AI model</label>
+      <button id="read-button" type="button">Read the schedules</button>
+    </div>
+    <p id="read-error" class="error" role="alert"></p>
+  </section>
+
+  <section id="check-section" hidden>
+    <h2>2. Check what was read</h2>
+    <p id="read-mode" class="small"></p>
+    <div class="pair">
+      <div>
+        <h3>Old schedule</h3>
+        <div id="before-table"></div>
+        <button id="before-add" type="button" class="quiet">Add a shift</button>
+        <div id="before-notes" class="notes"></div>
+      </div>
+      <div>
+        <h3>New schedule</h3>
+        <div id="after-table"></div>
+        <button id="after-add" type="button" class="quiet">Add a shift</button>
+        <div id="after-notes" class="notes"></div>
+      </div>
+    </div>
+    <p class="small">Fix anything that is wrong. Nothing is worked out until you press the button.</p>
+    <button id="compare-button" type="button">These are right. Compare them</button>
+    <p id="compare-error" class="error" role="alert"></p>
+  </section>
+
+  <section id="result-section" hidden>
+    <h2>3. What changed</h2>
+    <p class="small" id="result-notice"></p>
+    <p class="amount" id="result-total">$0</p>
+    <ul id="result-list" class="rows"></ul>
+    <p class="small" id="result-note"></p>
+  </section>
+</main>
+<footer>
+  <p class="small">A guide, not legal advice. Amounts follow New York City's Fast Food Fair Workweek premiums. It does not handle changes you asked for, trades, emergencies or overtime.</p>
+  <p class="small">In AI mode the text you paste is sent from this computer's server to the model provider. In no-AI mode nothing leaves this computer.</p>
+</footer>
+</body>
+</html>

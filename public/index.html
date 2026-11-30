@@ -40,14 +40,23 @@
           <option value="after.txt">Tidy list</option>
           <option value="after-es.txt">Spanish list</option>
           <option value="after-injected.txt">List with a planted instruction</option>
-          <option value="after-messy.txt">Manager's text message (needs AI mode)</option>
+          <option value="after-messy.txt">Manager's text message (needs an AI reader)</option>
         </select>
       </label>
       <button id="load-sample" type="button" class="quiet">Load sample</button>
     </div>
+    <fieldset id="reader-picker" class="readers">
+      <legend>Who reads the text</legend>
+      <label class="inline"><input type="radio" name="reader" value="rules" checked> <span id="reader-rules-label">No-AI mode (rules)</span></label>
+      <p id="reader-rules-note" class="small reader-note">Simple rules for tidy lines such as "Mon 9am-5pm". No model is called.</p>
+      <label class="inline"><input type="radio" name="reader" value="local" disabled> <span id="reader-local-label">AI: local model on this computer</span></label>
+      <p id="reader-local-note" class="small reader-note">Checking…</p>
+      <label class="inline"><input type="radio" name="reader" value="claude" disabled> <span id="reader-claude-label">AI: Claude API (text is sent to Anthropic)</span></label>
+      <p id="reader-claude-note" class="small reader-note">Checking…</p>
+    </fieldset>
     <div class="row">
-      <label class="inline"><input id="use-ai" type="checkbox" disabled> Read with the AI model</label>
       <button id="read-button" type="button">Read the schedules</button>
+      <span id="read-status" class="small" role="status"></span>
     </div>
     <p id="read-error" class="error" role="alert"></p>
   </section>
@@ -84,7 +93,7 @@
 </main>
 <footer>
   <p class="small">A guide, not legal advice. Amounts follow New York City's Fast Food Fair Workweek premiums. It does not handle changes you asked for, trades, emergencies or overtime.</p>
-  <p class="small">In AI mode the text you paste is sent from this computer's server to the model provider. In no-AI mode nothing leaves this computer.</p>
+  <p class="small">No-AI mode calls no model. The local model reader sends your text only to the Ollama program named beside it. The Claude API reader sends your text from this computer's server to Anthropic. The page always says which one read your text.</p>
 </footer>
 </body>
 </html>

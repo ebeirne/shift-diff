@@ -1,7 +1,7 @@
 {
   "name": "shift-diff",
   "version": "0.1.0",
-  "description": "Paste an old and a new work schedule. An AI model reads them, code refuses anything it cannot find in your text, you check the shifts, and plain code prices every change by New York City's fast-food Fair Workweek premiums.",
+  "description": "Paste an old and a new work schedule. An AI model (on your own computer, or the Claude API) reads them, code refuses anything it cannot find in your text, you check the shifts, and plain code prices every change by New York City's fast-food Fair Workweek premiums.",
   "type": "module",
   "license": "MIT",
   "private": true,
@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "sample": "node src/run-sample.js"
+    "sample": "node src/run-sample.js",
+    "measure": "node src/measure-local.js"
   }
 }

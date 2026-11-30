@@ -9,6 +9,8 @@ import { API_VERSION, FALLBACK_BETA, MODEL, askModelForShifts, jsonFromText, rea
 import { createServer } from "../server.js";
 
 delete process.env.ANTHROPIC_API_KEY; // these tests must never pick up a real key
+process.env.OLLAMA_URL = "http://127.0.0.1:1"; // and must never reach a real local model: nothing listens there
+delete process.env.OLLAMA_MODEL;
 const TEST_KEY = "test-key-not-real";
 const sample = (name) => readFile(new URL(`../samples/${name}`, import.meta.url), "utf8");
 
@@ -132,7 +134,10 @@ test("the server works end to end in no-AI mode and says so", async () => {
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Shift Diff/);
   assert.equal((await fetch(site.base + "/app.js")).status, 200);
-  assert.deepEqual(await (await fetch(site.base + "/api/mode")).json(), { aiAvailable: false });
+  const mode = await (await fetch(site.base + "/api/mode")).json();
+  assert.equal(mode.aiAvailable, false);
+  assert.equal(mode.suggested, "rules");
+  assert.deepEqual([mode.readers.rules.available, mode.readers.local.available, mode.readers.claude.available], [true, false, false]);
   const before = await site.post("/api/extract", { text: await sample("before.txt") });
   const after = await site.post("/api/extract", { text: await sample("after.txt"), mode: "rules" });
   assert.equal(before.status, 200);
@@ -171,10 +176,14 @@ test("in AI mode a model that obeys a planted instruction still cannot change th
   });
   const api = await fakeApi(() => message(fooled));
   const site = await app({ model: { apiKey: TEST_KEY, baseUrl: api.baseUrl }, forceAi: true });
-  assert.deepEqual(await (await fetch(site.base + "/api/mode")).json(), { aiAvailable: true });
+  const mode = await (await fetch(site.base + "/api/mode")).json();
+  assert.equal(mode.aiAvailable, true);
+  assert.deepEqual([mode.readers.local.available, mode.readers.claude.available, mode.suggested], [false, true, "claude"]);
   const after = await site.post("/api/extract", { text: injected, mode: "ai" });
   assert.equal(after.status, 200);
   assert.equal(after.json.mode, "ai");
+  assert.equal(after.json.reader, "claude");
+  assert.equal(after.json.readerLabel, "AI: Claude API (text is sent to Anthropic)");
   assert.deepEqual(after.json.shifts.map((s) => s.day), ["mon", "tue", "thu", "fri", "sat"]);
   assert.equal(after.json.rejected.length, 2);
   assert.deepEqual(after.json.flaggedLines, [planted]);

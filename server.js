@@ -1,5 +1,8 @@
-// Shift Diff: serves one page on 127.0.0.1 and two JSON endpoints.
+// Shift Diff: serves one page on 127.0.0.1 and three JSON endpoints.
+//   GET  /api/mode                                         -> which readers can be used right now
 //   POST /api/extract  {text, mode}                       -> shifts read from one pasted schedule
+//        mode is "rules" (no AI), "local" (a model on this computer, through Ollama)
+//        or "claude" (the Claude API; "ai" is the older name for it)
 //   POST /api/compare  {before, after, weekStart, toldDate} -> the changes and what they owe
 // The API key stays on this server. It is never sent to the browser.
 // Run:  node server.js        (then open the address it prints)
@@ -7,7 +10,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { aiAvailable, extractSchedule } from "./src/extract.js";
+import { extractSchedule, modeReport } from "./src/extract.js";
 import { compareSchedules } from "./src/diff.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +43,9 @@ async function readJson(req) {
 }
 
 /**
- * Build the server. `options.model` is passed to the model call and is for tests only.
+ * Build the server. `options.model` is passed to the Claude call, `options.local` to the
+ * local model call and check, and `options.forceAi` offers the Claude reader with no key
+ * set. All three are for tests only.
  */
 export function createServer(options = {}) {
   return http.createServer(async (req, res) => {
@@ -53,7 +58,7 @@ export function createServer(options = {}) {
         return;
       }
       if (req.method === "GET" && url.pathname === "/api/mode") {
-        sendJson(res, 200, { aiAvailable: options.forceAi === true || aiAvailable() });
+        sendJson(res, 200, await modeReport({ forceAi: options.forceAi, local: options.local }));
         return;
       }
       if (req.method === "POST" && (url.pathname === "/api/extract" || url.pathname === "/api/compare")) {
@@ -69,8 +74,7 @@ export function createServer(options = {}) {
           sendJson(res, result.ok ? 200 : 400, result);
           return;
         }
-        const mode = body?.mode === "ai" ? "ai" : "rules";
-        const result = await extractSchedule(body?.text, { mode, model: options.model });
+        const result = await extractSchedule(body?.text, { mode: body?.mode, model: options.model, local: options.local });
         sendJson(res, result.ok ? 200 : (result.mode === "ai" ? 502 : 400), result);
         return;
       }
@@ -86,8 +90,11 @@ export function createServer(options = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 8123);
   const server = createServer();
-  server.listen(port, "127.0.0.1", () => {
+  server.listen(port, "127.0.0.1", async () => {
     console.log(`Shift Diff is on http://127.0.0.1:${server.address().port}/`);
-    console.log(aiAvailable() ? "AI mode: a key is set. The model will be called when you choose AI mode." : "No-AI mode: no key is set. The model will not be called.");
+    const { readers } = await modeReport();
+    for (const reader of [readers.rules, readers.local, readers.claude]) {
+      console.log(`  ${reader.available ? "ready      " : "not offered"}  ${reader.label}${reader.available ? "" : `. ${reader.reason}`}`);
+    }
   });
 }

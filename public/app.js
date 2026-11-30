@@ -10,6 +10,12 @@ const KIND_WORDS = {
 };
 const $ = (id) => document.getElementById(id);
 const state = { before: [], after: [] };
+const READERS = ["rules", "local", "claude"];
+let readers = null; // what the server says can be used, from /api/mode
+
+function pickedReader() {
+  return document.querySelector('input[name="reader"]:checked')?.value ?? "rules";
+}
 
 async function post(path, body) {
   const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -66,7 +72,8 @@ function drawNotes(side, read) {
   }
   for (const item of read.rejected ?? []) {
     const shown = `${item.shift.day || "?"} ${item.shift.start || "?"}-${item.shift.end || "?"}`;
-    notes.push(el("p", `Not used (${shown}): ${item.reasons.join(" ")}`));
+    const quote = item.shift.source ? `, quoting "${item.shift.source}"` : "";
+    notes.push(el("p", `Not used (${shown}${quote}): ${item.reasons.join(" ")}`));
   }
   for (const item of read.unreadable ?? []) {
     notes.push(el("p", `Could not read "${item.line}". ${item.why} Add it by hand if it is a shift.`));
@@ -78,8 +85,11 @@ function drawNotes(side, read) {
 async function readSchedules() {
   $("read-error").textContent = "";
   $("result-section").hidden = true;
-  const mode = $("use-ai").checked ? "ai" : "rules";
+  const mode = pickedReader();
   $("read-button").disabled = true;
+  $("read-status").textContent = mode === "local"
+    ? "The local model is reading. The first read after a restart loads the model and can take a minute or more."
+    : (mode === "claude" ? "Waiting for the Claude API." : "");
   try {
     const [before, after] = await Promise.all([
       post("/api/extract", { text: $("before-text").value, mode }),
@@ -87,7 +97,7 @@ async function readSchedules() {
     ]);
     const failed = !before.ok ? before : (!after.ok ? after : null);
     if (failed) {
-      $("read-error").textContent = failed.reason + (mode === "ai" ? " You can untick AI and read tidy lines without it." : "");
+      $("read-error").textContent = failed.reason + (mode !== "rules" ? " You can pick No-AI mode and read tidy lines without a model." : "");
       return;
     }
     state.before = before.shifts.map((shift) => ({ ...shift }));
@@ -96,14 +106,16 @@ async function readSchedules() {
     drawTable("after");
     drawNotes("before", before);
     drawNotes("after", after);
+    const dropped = before.rejected.length + after.rejected.length;
     $("read-mode").textContent = before.mode === "ai"
-      ? `Read by the AI model (${after.model}). Code then checked every shift against your text and dropped any it could not find there.`
-      : "Read without AI, by simple rules for tidy lines. The model was not called.";
+      ? `Reader used. ${after.readerLabel}. The model proposed ${before.proposedCount + after.proposedCount} shifts. Code checked each one against your text, kept ${before.shifts.length + after.shifts.length} and dropped ${dropped}. The reasons are under each list.`
+      : `Reader used. ${after.readerLabel}. Simple rules for tidy lines. No model was called.`;
     $("check-section").hidden = false;
   } catch {
     $("read-error").textContent = "The server did not answer. Is it still running?";
   } finally {
     $("read-button").disabled = false;
+    $("read-status").textContent = "";
   }
 }
 
@@ -168,17 +180,35 @@ function addShift(side) {
   drawTable(side);
 }
 
+/** The badge always names the reader that is picked, in the server's own words. */
+function showPicked() {
+  const picked = pickedReader();
+  $("mode-badge").textContent = readers ? readers[picked].label : "No-AI mode (rules)";
+  $("mode-badge").classList.toggle("on", picked !== "rules");
+}
+
+/** Ask the server which readers can be used right now, and offer only those. */
 async function showMode() {
-  let available = false;
+  let report = null;
   try {
-    available = (await (await fetch("/api/mode")).json()).aiAvailable === true;
+    report = await (await fetch("/api/mode")).json();
   } catch {
-    available = false;
+    report = null;
   }
-  $("mode-badge").textContent = available ? "AI mode available" : "No-AI mode: no key set, the model is not called";
-  $("mode-badge").classList.toggle("on", available);
-  $("use-ai").disabled = !available;
-  $("use-ai").checked = available;
+  readers = report?.readers ?? null;
+  for (const name of READERS) {
+    const input = document.querySelector(`input[name="reader"][value="${name}"]`);
+    const info = readers?.[name];
+    if (info) $(`reader-${name}-label`).textContent = info.label;
+    if (name === "rules") continue;
+    input.disabled = !info?.available;
+    $(`reader-${name}-note`).textContent = info?.available
+      ? (name === "local" ? "Ollama is running and has this model. No key, no account." : "A key is set on the server.")
+      : `Not offered: ${info?.reason ?? "the server did not answer."}`;
+  }
+  const suggested = readers && readers[report.suggested]?.available ? report.suggested : "rules";
+  document.querySelector(`input[name="reader"][value="${suggested}"]`).checked = true;
+  showPicked();
 }
 
 $("read-button").addEventListener("click", readSchedules);
@@ -186,4 +216,5 @@ $("compare-button").addEventListener("click", compare);
 $("load-sample").addEventListener("click", loadSample);
 $("before-add").addEventListener("click", () => addShift("before"));
 $("after-add").addEventListener("click", () => addShift("after"));
+for (const input of document.querySelectorAll('input[name="reader"]')) input.addEventListener("change", showPicked);
 showMode();
